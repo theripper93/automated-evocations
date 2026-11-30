@@ -104,7 +104,8 @@ class CompanionManager extends FormApplication {
         const aId = event.currentTarget.dataset.aid;
         const actor = game.actors.get(aId) || (await fromUuid(aId));
         const duplicates = $(event.currentTarget.parentElement.parentElement).find("#companion-number-val").val();
-        const tokenData = await actor.getTokenDocument({ elevation: _token?.data?.elevation ?? 0 });
+        const casterToken = _token?.document.object;
+        const tokenData = await actor.getTokenDocument({ elevation: casterToken?.document.elevation ?? canvas.level?.elevation.base ?? 0, level: casterToken?.document.level ?? canvas.level?.id });
 
         //get custom data macro
         const customTokenData = (await this.evaluateExpression(game.macros.getName(`AE_Companion_Macro(${actor.name})`)?.command, { summon: actor, spellLevel: this.spellLevel || 0, duplicates: duplicates, assignedActor: this.caster || game.user.character || _token.actor })) || {};
@@ -117,6 +118,7 @@ class CompanionManager extends FormApplication {
 
         if (this.range) this.drawRange(this.range);
         const portal = new Portal();
+        if (casterToken) portal.origin(casterToken);
         portal.addCreature(actor, { count: duplicates, updateData: customTokenData });
         portal.texture("modules/automated-evocations/assets/black-hole-bolas.webp");
         const posData = await portal.pick();
